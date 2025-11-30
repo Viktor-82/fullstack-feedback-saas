@@ -1,17 +1,80 @@
-import Link from 'next/link'
-import Posts from './components/Posts'
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowUp, MessageCircle, Plus } from "lucide-react";
+import { db } from "@/app/db";
+import { feedbacks, comments } from "@/app/db/schema";
+import { count, desc, eq } from "drizzle-orm";
 
-export default async function Page() {
-  return (
-    <div className="-mt-16 flex min-h-screen flex-col items-center justify-center">
-      <h1 className="mb-8 text-4xl font-bold">Posts</h1>
-      <Posts />
-      <Link
-        href="/posts/create"
-        className="inline-block rounded-lg border-2 border-current px-4 py-2 text-current transition-all hover:scale-[0.98]"
-      >
-        Create New Post
-      </Link>
-    </div>
-  )
+const statusConfig = {
+    PLANNED: { color: "bg-purple-100 text-purple-800", label: "Planned" },
+    IN_PROGRESS: { color: "bg-blue-100 text-blue-800", label: "In Progress" },
+    COMPLETED: { color: "bg-green-100 text-green-800", label: "Completed" },
+};
+
+export default async function Home() {
+    const feedbacksData = await db
+        .select({
+            id: feedbacks.id,
+            title: feedbacks.title,
+            description: feedbacks.description,
+            status: feedbacks.status,
+            votesCount: feedbacks.votesCount,
+            commentsCount: count(comments.id),
+        })
+        .from(feedbacks)
+        .leftJoin(comments, eq(comments.feedbackId, feedbacks.id))
+        .groupBy(feedbacks.id)
+        .orderBy(desc(feedbacks.votesCount));
+
+    return (
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+            <div className="container mx-auto px-4 py-12 max-w-6xl">
+                <div className="text-center mb-12">
+                    <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">Feedback Board</h1>
+                    <p className="text-xl text-gray-600 dark:text-gray-400">Help us build what you need</p>
+                </div>
+
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    {feedbacksData.length === 0 ? (
+                        <p className="text-center text-gray-500 col-span-full">No feedback yet. Be the first!</p>
+                    ) : (
+                        feedbacksData.map((f) => (
+                            <Card key={f.id} className="hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-0 shadow-lg">
+                                <div className="p-6">
+                                    <div className="flex justify-between items-start mb-4">
+                                        <Badge variant="secondary" className={statusConfig[f.status as keyof typeof statusConfig].color}>
+                                            {statusConfig[f.status as keyof typeof statusConfig].label}
+                                        </Badge>
+                                        <div className="flex items-center gap-1 text-sm text-gray-500">
+                                            <MessageCircle className="w-4 h-4" />
+                                            {f.commentsCount}
+                                        </div>
+                                    </div>
+
+                                    <h3 className="text-2xl font-bold mb-3 text-gray-900 dark:text-white">{f.title}</h3>
+                                    <p className="text-gray-600 dark:text-gray-400 mb-6 line-clamp-3">{f.description}</p>
+
+                                    <div className="flex items-center justify-between">
+                                        <Button variant="outline" size="lg" className="font-bold text-lg">
+                                            <ArrowUp className="w-5 h-5 mr-2" />
+                                            {f.votesCount}
+                                        </Button>
+                                        <Button variant="ghost" size="sm">View →</Button>
+                                    </div>
+                                </div>
+                            </Card>
+                        ))
+                    )}
+                </div>
+
+                <div className="fixed bottom-8 right-8">
+                    <Button size="lg" className="rounded-full shadow-2xl h-16 w-16 bg-primary hover:bg-primary/90">
+                        <Plus className="w-8 h-8" />
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
 }
