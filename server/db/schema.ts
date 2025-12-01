@@ -37,8 +37,10 @@ export const verificationTokens = pgTable('verification_tokens', {
     expires: timestamp('expires').notNull(),
 });
 
+
 export const feedbacks = pgTable('feedbacks', {
-    id: text('id').primaryKey(),
+    // id: text('id').primaryKey(),
+    id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
     title: text('title').notNull(),
     description: text('description').notNull(),
     status: text('status').default('PLANNED'),

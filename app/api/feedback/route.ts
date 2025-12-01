@@ -1,22 +1,47 @@
 import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
-import { NextRequest } from "next/server";
+import { db } from "@/server/db";
+import { feedbacks } from "@/server/db/schema";
+import { NextResponse } from "next/server";
 
-export async function POST(req: NextRequest) {
-    const { userId } = auth();
-    if (!userId) return new Response("Unauthorized", { status: 401 });
+export async function POST(req: Request) {
+    try {
+        const { userId } = await auth();
+        if (!userId) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
 
-    const { title, description, status = "PLANNED", category } = await req.json();
+        const body = await req.json();
+        const { title, description, status, category } = body;
 
-    const feedback = await prisma.feedback.create({
-        data: {
-            title,
-            description,
-            status,
-            category,
+        // Проверка на пустые данные
+        if (!title?.trim() || !description?.trim()) {
+            return NextResponse.json(
+                { error: "Title and description are required" },
+                { status: 400 }
+            );
+        }
+
+        // ЗАПИСЬ ЧЕРЕЗ DRIZZLE
+        const newFeedback = await db.insert(feedbacks).values({
+            // id сгенерируется сам через $defaultFn в схеме
+            title: title.trim(),
+            description: description.trim(),
+            status: status || "PLANNED",
+            category: category?.trim() || null,
             authorId: userId,
-        },
-    });
+            // votesCount, createdAt, updatedAt — возьмутся из default
+        }).returning();
 
-    return Response.json(feedback);
+        return NextResponse.json(
+            { success: true, feedback: newFeedback[0] },
+            { status: 201 }
+        );
+
+    } catch (error) {
+        console.error("Database error:", error);
+        return NextResponse.json(
+            { error: "Internal server error" },
+            { status: 500 }
+        );
+    }
 }

@@ -2,32 +2,22 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9850f39a-cfba-4988-a69b-b4504c377017" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/actions.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/admin/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/api/comment/route.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/api/feedback/[id]/route.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/api/feedback/route.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/api/feedbacks/route.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/api/vote/route.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/db/index.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/db/schema.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/feedback/[id]/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/new/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/sign-in/[[...sign-in]]/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/drizzle.config.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/utils.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/prisma/config.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/prisma/seed.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/db.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/actions.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/feedback/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/feedback/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/db/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/db/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/db/schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/db/schema.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/globals.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/new/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/new/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/middleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components.json" beforeDir="false" afterPath="$PROJECT_DIR$/components.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/input.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/input.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/label.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/label.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/tabs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/tabs.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prisma/schema.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/schema.prisma" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/db.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,6 +55,11 @@
       <recent name="D:\develop\fullstack-feedback-saas\public" />
       <recent name="D:\develop\fullstack-feedback-saas\app" />
     </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\develop\fullstack-feedback-saas\server" />
+      <recent name="D:\develop\fullstack-feedback-saas\app\server" />
+      <recent name="D:\develop\fullstack-feedback-saas" />
+    </key>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -76,7 +71,10 @@
       <updated>1764443835317</updated>
       <workItem from="1764443836862" duration="2877000" />
       <workItem from="1764467479508" duration="13140000" />
-      <workItem from="1764521005319" duration="16617000" />
+      <workItem from="1764521005319" duration="16941000" />
+      <workItem from="1764570382037" duration="4861000" />
+      <workItem from="1764597233387" duration="16577000" />
+      <workItem from="1764617137626" duration="6874000" />
     </task>
     <servers />
   </component>

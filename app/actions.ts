@@ -1,9 +1,9 @@
 'use server'
 
 import { auth } from '@clerk/nextjs/server'
-import { db } from './db'
+import { db } from "@/server/db";
 import { eq } from 'drizzle-orm'
-import { userMessages, feedbacks, votes, comments, users, accounts, sessions, verificationTokens } from '@/app/db/schema'
+import { userMessages, feedbacks, votes, comments, users, accounts, sessions, verificationTokens } from '@/server/db/schema'
 
 export async function syncClerkUser() {
     const { userId, user } = await auth()

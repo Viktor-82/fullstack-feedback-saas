@@ -26,7 +26,13 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
 
-  await syncClerkUser()
+  try {
+    await syncClerkUser()
+  } catch (error) {
+    if (error?.message !== 'User not authenticated') {
+      throw error
+    }
+  }
 
   return (
     <ClerkProvider>
