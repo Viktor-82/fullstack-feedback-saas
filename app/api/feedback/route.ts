@@ -4,6 +4,7 @@ import { feedbacks } from "@/server/db/schema";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+    console.log('Вызов route')
     try {
         const { userId } = await auth();
         if (!userId) {
