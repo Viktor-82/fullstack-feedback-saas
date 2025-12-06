@@ -54,6 +54,7 @@ export const feedbacks = pgTable('feedbacks', {
 export const votes = pgTable('votes', {
     // id: text('id').primaryKey(),
     id: text('id').$defaultFn(() => crypto.randomUUID()).primaryKey(),
+    // id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
     feedbackId: text('feedback_id').notNull().references(() => feedbacks.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at').defaultNow(),

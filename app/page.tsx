@@ -11,8 +11,8 @@ import { ArrowUp, MessageCircle, Plus } from "lucide-react";
 import { db } from "@/server/db";
 import { feedbacks, comments } from "@/server/db/schema";
 import { count, desc, eq } from "drizzle-orm";
-import { useUser } from "@clerk/nextjs"
-import { useState, useEffect } from "react";
+// import { useUser } from "@clerk/nextjs"
+// import { useState, useEffect } from "react";
 
 const statusConfig = {
     PLANNED: { color: "bg-purple-100 text-purple-800", label: "Planned" },

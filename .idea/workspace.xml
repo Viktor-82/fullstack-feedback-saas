@@ -3,8 +3,6 @@
   <component name="ChangeListManager">
     <list default="true" id="9850f39a-cfba-4988-a69b-b4504c377017" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/feedback/[id]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/feedback/[id]/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/vote/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/vote/route.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/feedback/[id]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/feedback/[id]/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/middleware.ts" afterDir="false" />
@@ -73,7 +71,8 @@
       <workItem from="1764755200790" duration="10181000" />
       <workItem from="1764765637133" duration="6710000" />
       <workItem from="1764871159956" duration="1070000" />
-      <workItem from="1765004971918" duration="4165000" />
+      <workItem from="1765004971918" duration="10303000" />
+      <workItem from="1765030225838" duration="7239000" />
     </task>
     <servers />
   </component>
