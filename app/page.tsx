@@ -9,7 +9,7 @@ import {CardContainer} from "@/components/ui/3d-card";
 import {BackgroundBeamsWithCollision} from "@/components/ui/background-beams-with-collision";
 import { ArrowUp, MessageCircle, Plus } from "lucide-react";
 import { db } from "@/server/db";
-import { feedbacks, comments } from "@/server/db/schema";
+import { votes, feedbacks, comments } from "@/server/db/schema";
 import { count, desc, eq } from "drizzle-orm";
 // import { useUser } from "@clerk/nextjs"
 // import { useState, useEffect } from "react";
@@ -27,13 +27,17 @@ export default async function Home() {
             title: feedbacks.title,
             description: feedbacks.description,
             status: feedbacks.status,
-            votesCount: feedbacks.votesCount,
+            // votesCount: feedbacks.votesCount,
+            votesCount: count(votes.id),
             commentsCount: count(comments.id),
         })
         .from(feedbacks)
         .leftJoin(comments, eq(comments.feedbackId, feedbacks.id))
+        .leftJoin(votes, eq(votes.feedbackId, feedbacks.id))
         .groupBy(feedbacks.id)
         .orderBy(desc(feedbacks.votesCount));
+
+    // console.log('count', feedbacksData.votesCount);
 
     return (
             <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
