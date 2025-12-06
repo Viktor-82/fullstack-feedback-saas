@@ -373,9 +373,8 @@ export default function FeedbackDetail() {
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ feedbackId: id, content }),
-        }),
+        }).then(res => res.json()), // ← ДОБАВЬ ЭТО
         onSuccess: () => {
-            // После успешного комментария инвалидируем запрос
             queryClient.invalidateQueries({ queryKey: ['feedback', id] });
             setNewComment('');
         },

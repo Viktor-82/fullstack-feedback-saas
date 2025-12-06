@@ -61,7 +61,8 @@ export const votes = pgTable('votes', {
 });
 
 export const comments = pgTable('comments', {
-    id: text('id').primaryKey(),
+    // id: text('id').primaryKey(),
+    id: text('id').$defaultFn(() => crypto.randomUUID()).primaryKey(),
     content: text('content').notNull(),
     createdAt: timestamp('created_at').defaultNow(),
     feedbackId: text('feedback_id').notNull().references(() => feedbacks.id, { onDelete: 'cascade' }),

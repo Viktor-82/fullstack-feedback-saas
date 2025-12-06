@@ -113,7 +113,8 @@ import { Plus } from "lucide-react";
 import { db } from "@/server/db";
 import { votes, feedbacks, comments } from "@/server/db/schema";
 import { count, desc, eq } from "drizzle-orm";
-import FeedbackCard from "./components/FeedbackCard"; // ← импорт
+import FeedbackCard from "./components/FeedbackCard";
+// import VortexWrapper from "@/app/components/VortexWrapper";
 
 export default async function Home() {
     const feedbacksData = await db
@@ -133,7 +134,8 @@ export default async function Home() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-            <div className="container mx-auto px-4 py-12 max-w-6xl">
+            {/*<VortexWrapper className="min-h-screen">*/}
+            <div className="min-h-screen container mx-auto px-4 py-12 max-w-6xl">
                 <div className="text-center mb-12">
                     <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
                         Feedback Board
@@ -166,6 +168,7 @@ export default async function Home() {
                     </Link>
                 </div>
             </div>
+            {/*</VortexWrapper>*/}
         </div>
     );
 }

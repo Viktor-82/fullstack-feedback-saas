@@ -51,7 +51,8 @@ export default function FeedbackCard({ feedback }: FeedbackCardProps) {
                     </Badge>
                     <div className="flex items-center gap-1 text-sm text-gray-500">
                         <MessageCircle className="w-4 h-4" />
-                        {displayFeedback.commentsCount}
+                        {/*{displayFeedback.commentsCount}*/}
+                        {displayFeedback.comments?.length || 0}
                     </div>
                 </div>
 
