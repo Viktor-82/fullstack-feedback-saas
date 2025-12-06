@@ -2,7 +2,10 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9850f39a-cfba-4988-a69b-b4504c377017" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/app/components/FeedbackCard.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hooks/useVote.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/feedback/[id]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/feedback/[id]/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -68,7 +71,7 @@
       <workItem from="1764765637133" duration="6710000" />
       <workItem from="1764871159956" duration="1070000" />
       <workItem from="1765004971918" duration="10303000" />
-      <workItem from="1765030225838" duration="11505000" />
+      <workItem from="1765030225838" duration="15032000" />
     </task>
     <servers />
   </component>

@@ -332,6 +332,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useVote } from '@/hooks/useVote';
 
 export default function FeedbackDetail() {
     const params = useParams();
@@ -339,6 +340,7 @@ export default function FeedbackDetail() {
     const { isSignedIn } = useUser();
     const [newComment, setNewComment] = useState('');
     const queryClient = useQueryClient();
+    const { handleVote, isVoting } = useVote(id);
 
     // Получаем фидбек
     const { data: feedback, isLoading } = useQuery({
@@ -346,23 +348,23 @@ export default function FeedbackDetail() {
         queryFn: () => fetch(`/api/feedback/${id}`).then(res => res.json()),
     });
 
-    const voteMutation = useMutation({
-        mutationFn: () => fetch('/api/vote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ feedbackId: id }),
-        }),
-        onSuccess: () => {
-            // Просто обновляем данные после успешного голосования
-            queryClient.invalidateQueries({ queryKey: ['feedback', id] });
-        },
-    });
-
-    const handleVote = () => {
-        if (!isSignedIn || voteMutation.isPending) return;
-        voteMutation.mutate();
-    };
+    // const voteMutation = useMutation({
+    //     mutationFn: () => fetch('/api/vote', {
+    //         method: 'POST',
+    //         headers: { 'Content-Type': 'application/json' },
+    //         credentials: 'include',
+    //         body: JSON.stringify({ feedbackId: id }),
+    //     }),
+    //     onSuccess: () => {
+    //         // Просто обновляем данные после успешного голосования
+    //         queryClient.invalidateQueries({ queryKey: ['feedback', id] });
+    //     },
+    // });
+    //
+    // const handleVote = () => {
+    //     if (!isSignedIn || voteMutation.isPending) return;
+    //     voteMutation.mutate();
+    // };
 
     // Мутация для комментариев
     const commentMutation = useMutation({
@@ -393,7 +395,7 @@ export default function FeedbackDetail() {
             <Card>
                 <CardHeader>
                     <CardTitle>{feedback.title}</CardTitle>
-                    <Badge>{feedback.status.toLowerCase()}</Badge>
+                    <Badge>{feedback.status.toLowerCase() || ''}</Badge>
                 </CardHeader>
                 <CardContent>
                     <p>{feedback.description}</p>
@@ -401,11 +403,13 @@ export default function FeedbackDetail() {
                         <span>{feedback.votesCount} votes</span>
                         <Button
                             onClick={handleVote}
-                            disabled={voteMutation.isPending}
+                            // disabled={voteMutation.isPending}
+                            disabled={isVoting}
                             variant={feedback.hasVoted ? 'secondary' : 'default'}
                         >
-                            {voteMutation.isPending ? 'Processing...' :
-                                feedback.hasVoted ? 'Voted' : 'Upvote'}
+                            {/*{voteMutation.isPending ? 'Processing...' :*/}
+                            {/*    feedback.hasVoted ? 'Voted' : 'Upvote'}*/}
+                            {isVoting ? 'Processing...' : feedback.hasVoted ? 'Voted' : 'Upvote'}
                         </Button>
                     </div>
                 </CardContent>
