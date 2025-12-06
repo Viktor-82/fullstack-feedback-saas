@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CometCard } from "@/components/ui/comet-card";
+import {ButtonMov} from "@/components/ui/moving-border";
 import { CardSpotlight } from "@/components/ui/card-spotlight";
 import {CardContainer} from "@/components/ui/3d-card";
 import {BackgroundBeamsWithCollision} from "@/components/ui/background-beams-with-collision";
@@ -10,6 +11,8 @@ import { ArrowUp, MessageCircle, Plus } from "lucide-react";
 import { db } from "@/server/db";
 import { feedbacks, comments } from "@/server/db/schema";
 import { count, desc, eq } from "drizzle-orm";
+import { useUser } from "@clerk/nextjs"
+import { useState, useEffect } from "react";
 
 const statusConfig = {
     PLANNED: { color: "bg-purple-100 text-purple-800", label: "Planned" },
@@ -72,7 +75,10 @@ export default async function Home() {
                                                 <ArrowUp className="w-5 h-5 mr-2" />
                                                 {f.votesCount}
                                             </Button>
-                                            <Button variant="ghost" size="sm">View →</Button>
+                                            {/*<Button variant="ghost" size="sm">View →</Button>*/}
+                                            <Link href={`/feedback/${f.id}`}>
+                                                <Button variant="ghost" size="sm">View →</Button>
+                                            </Link>
                                         </div>
                                     </div>
                                 </CometCard>
