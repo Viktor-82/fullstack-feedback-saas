@@ -69,7 +69,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { db } from "@/server/db";
 import { votes, feedbacks } from "@/server/db/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
 
             await db
                 .update(feedbacks)
-                .set({ votesCount: () => "votesCount - 1" })
+                .set({ votesCount: sql`${feedbacks.votesCount} - 1` })
                 .where(eq(feedbacks.id, feedbackId));
 
             return NextResponse.json({ voted: false });
