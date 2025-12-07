@@ -2,27 +2,9 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9850f39a-cfba-4988-a69b-b4504c377017" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/data/globe.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/_trpc/Provider.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/_trpc/Provider.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/_trpc/client.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/_trpc/client.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/trpc/[trpc]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/trpc/[trpc]/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/Posts.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/Posts.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/VortexWrapper.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/server/context.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/server/trpc-context.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/server/routers/posts.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/server/routers/posts.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/server/trpc.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/server/trpc.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/3d-card.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/background-beams-with-collision.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/canvas-reveal-effect.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/canvas-reveal-effect.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/globe.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/globe.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/moving-border.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/moving-border.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/ui/vortex.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/hooks/use-outside-click.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/hooks/use-outside-click.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/middleware.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prisma/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/prisma/config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prisma/seed.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -89,7 +71,7 @@
       <workItem from="1765004971918" duration="10303000" />
       <workItem from="1765030225838" duration="36585000" />
       <workItem from="1765090354278" duration="3989000" />
-      <workItem from="1765101702394" duration="3726000" />
+      <workItem from="1765101702394" duration="4872000" />
     </task>
     <servers />
   </component>
