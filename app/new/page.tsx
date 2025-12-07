@@ -108,7 +108,6 @@ export default function NewFeedback() {
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     required
-                                    rows={6}
                                     // className="text-lg resize-none"
                                     className="h-14 text-lg"
                                 />
