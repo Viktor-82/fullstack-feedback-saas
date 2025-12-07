@@ -29,7 +29,7 @@ interface FeedbackCardProps {
 export default function FeedbackCard({ feedback }: FeedbackCardProps) {
     const statusKey = feedback.status as keyof typeof statusConfig;
     const statusInfo = statusConfig[statusKey] || statusConfig.PLANNED;
-    
+
     const { handleVote, isVoting } = useVote(feedback.id);
 
     // Получаем обновленные данные для этой карточки
@@ -47,11 +47,17 @@ export default function FeedbackCard({ feedback }: FeedbackCardProps) {
         <CometCard>
             <div className="p-6">
                 <div className="flex justify-between items-start mb-4">
+                    {/*<Badge*/}
+                    {/*    variant="secondary"*/}
+                    {/*    className={statusConfig[feedback.status].color}*/}
+                    {/*>*/}
+                    {/*    {statusConfig[feedback.status].label}*/}
+                    {/*</Badge>*/}
                     <Badge
                         variant="secondary"
-                        className={statusConfig[feedback.status].color}
+                        className={statusConfig[feedback.status as keyof typeof statusConfig].color}
                     >
-                        {statusConfig[feedback.status].label}
+                        {statusConfig[feedback.status as keyof typeof statusConfig].label}
                     </Badge>
                     <div className="flex items-center gap-1 text-sm text-gray-500">
                         <MessageCircle className="w-4 h-4" />
