@@ -116,7 +116,7 @@ export async function POST(request: Request) {
 
             await db
                 .update(feedbacks)
-                .set({ votesCount: () => "votesCount + 1" })
+                .set({ votesCount: sql`${feedbacks.votesCount} + 1` })
                 .where(eq(feedbacks.id, feedbackId));
 
             return NextResponse.json({ voted: true });
