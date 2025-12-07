@@ -1,3 +1,7 @@
+export async function GET() {
+    return new Response('API disabled', { status: 503 })
+}
+
 // import { prisma } from "@/lib/prisma";
 // import { auth } from "@clerk/nextjs/server";
 // import { NextRequest } from "next/server";
