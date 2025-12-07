@@ -1,3 +1,7 @@
+export default function AdminPage() {
+    return <div>Admin page (temporarily disabled)</div>
+}
+
 // import { prisma } from "@/lib/prisma";
 // import { auth } from "@clerk/nextjs/server";
 // import { Badge } from "@/components/ui/badge";
