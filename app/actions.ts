@@ -2,7 +2,7 @@
 
 import { auth } from '@clerk/nextjs/server'
 import { db } from "@/server/db"
-import { eq } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import { clerkClient } from '@clerk/nextjs/server'
 import { userMessages, feedbacks, votes, comments, users, accounts, sessions, verificationTokens } from '@/server/db/schema'
 
@@ -69,7 +69,7 @@ export async function createVote(feedbackId: string) {
 export async function deleteVote(feedbackId: string) {
     const { isAuthenticated, userId } = await auth()
     if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(votes).where(eq(votes.feedbackId, feedbackId).and(eq(votes.userId, userId)))
+    await db.delete(votes).where(and(eq(votes.feedbackId, feedbackId), eq(votes.userId, userId)))
 }
 
 export async function createComment(formData: FormData, feedbackId: string) {
