@@ -39,7 +39,7 @@ export default async function RootLayout({
   try {
     await syncClerkUser()
   } catch (error) {
-    if (error?.message !== 'User not authenticated') {
+    if (error instanceof Error && error.message !== 'User not authenticated') {
       throw error
     }
   }
