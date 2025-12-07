@@ -31,4 +31,4 @@
 //
 // export type PostRouter = typeof postRouter
 
-export default {}
+export const postRouter = {}
