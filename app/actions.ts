@@ -12,7 +12,9 @@ export async function syncClerkUser() {
 
     if (!userId) throw new Error('User not authenticated')
 
-    const user = await clerkClient.users.getUser(userId)
+    // const user = await clerkClient.users.getUser(userId)
+    const client = await clerkClient()
+    const user = await client.users.getUser(userId)
 
     // Проверяем есть ли пользователь в нашей БД
     const existingUser = await db.select().from(users).where(eq(users.id, userId))
