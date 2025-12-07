@@ -1,13 +1,13 @@
 import { initTRPC, TRPCError } from '@trpc/server'
-import { Context } from './context'
+import { Ctx } from './trpc-context'
 
-const t = initTRPC.context<Context>().create()
-// Check if the user is signed in
-// Otherwise, throw an UNAUTHORIZED code
+const t = initTRPC.context<Ctx>().create()
+
 const isAuthed = t.middleware(({ next, ctx }) => {
   if (!ctx.auth.userId) {
     throw new TRPCError({ code: 'UNAUTHORIZED' })
   }
+
   return next({
     ctx: {
       auth: ctx.auth,

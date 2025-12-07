@@ -1,7 +1,7 @@
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch'
 
 import { postRouter } from '@/app/server/routers/posts'
-import { createContext } from '@/app/server/context'
+import { createContext } from '@/app/server/trpc-context'
 const handler = (req: Request) =>
   fetchRequestHandler({
     endpoint: '/api/trpc',

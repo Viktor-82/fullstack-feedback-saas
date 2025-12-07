@@ -11,7 +11,7 @@ export default function Posts() {
   return (
     <div className="mb-8 flex max-w-2xl flex-col space-y-4">
       {isLoading && <div>Loading...</div>}
-      {data?.map((post: any) => (
+      {data && Array.isArray(data) && data.map((post: any) => (
         <Link
           key={post.id}
           href={`/posts/${post.id}`}

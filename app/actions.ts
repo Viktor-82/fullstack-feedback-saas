@@ -5,23 +5,18 @@ import { db } from "@/server/db"
 import { eq, and } from 'drizzle-orm'
 import { clerkClient } from '@clerk/nextjs/server'
 import { userMessages, feedbacks, votes, comments, users,
-    // accounts, sessions, verificationTokens
 } from '@/server/db/schema'
 
 export async function syncClerkUser() {
-    // const { userId, user } = await auth()
     const { userId} = await auth()
 
     if (!userId) throw new Error('User not authenticated')
 
-    // const user = await clerkClient.users.getUser(userId)
     const client = await clerkClient()
     const user = await client.users.getUser(userId)
 
-    // Проверяем есть ли пользователь в нашей БД
     const existingUser = await db.select().from(users).where(eq(users.id, userId))
 
-    // Если нет - создаём из данных Clerk
     if (existingUser.length === 0) {
         await db.insert(users).values({
             id: userId,
@@ -100,47 +95,3 @@ export async function deleteUser() {
     if (!isAuthenticated) throw new Error('User not found')
     await db.delete(users).where(eq(users.id, userId))
 }
-
-// export async function createAccount(formData: FormData) {
-//     const { isAuthenticated, userId } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     const type = formData.get('type') as string
-//     const provider = formData.get('provider') as string
-//     const providerAccountId = formData.get('providerAccountId') as string
-//     await db.insert(accounts).values({ userId, type, provider, providerAccountId })
-// }
-
-// export async function deleteAccount(accountId: string) {
-//     const { isAuthenticated } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     await db.delete(accounts).where(eq(accounts.id, accountId))
-// }
-
-// export async function createSession(formData: FormData) {
-//     const { isAuthenticated, userId } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     const sessionToken = formData.get('sessionToken') as string
-//     const expires = formData.get('expires') as string
-//     await db.insert(sessions).values({ userId, sessionToken, expires: new Date(expires) })
-// }
-
-// export async function deleteSession(sessionId: string) {
-//     const { isAuthenticated } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     await db.delete(sessions).where(eq(sessions.id, sessionId))
-// }
-
-// export async function createVerificationToken(formData: FormData) {
-//     const { isAuthenticated } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     const identifier = formData.get('identifier') as string
-//     const token = formData.get('token') as string
-//     const expires = formData.get('expires') as string
-//     await db.insert(verificationTokens).values({ identifier, token, expires: new Date(expires) })
-// }
-//
-// export async function deleteVerificationToken(token: string) {
-//     const { isAuthenticated } = await auth()
-//     if (!isAuthenticated) throw new Error('User not found')
-//     await db.delete(verificationTokens).where(eq(verificationTokens.token, token))
-// }
