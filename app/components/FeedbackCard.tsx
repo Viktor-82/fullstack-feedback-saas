@@ -19,13 +19,17 @@ interface FeedbackCardProps {
         id: string;
         title: string;
         description: string;
-        status: keyof typeof statusConfig;
+        // status: keyof typeof statusConfig;
+        status: string;
         votesCount: number;
         commentsCount: number;
     };
 }
 
 export default function FeedbackCard({ feedback }: FeedbackCardProps) {
+    const statusKey = feedback.status as keyof typeof statusConfig;
+    const statusInfo = statusConfig[statusKey] || statusConfig.PLANNED;
+    
     const { handleVote, isVoting } = useVote(feedback.id);
 
     // Получаем обновленные данные для этой карточки
