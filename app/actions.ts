@@ -1,14 +1,18 @@
 'use server'
 
 import { auth } from '@clerk/nextjs/server'
-import { db } from "@/server/db";
+import { db } from "@/server/db"
 import { eq } from 'drizzle-orm'
+import { clerkClient } from '@clerk/nextjs/server'
 import { userMessages, feedbacks, votes, comments, users, accounts, sessions, verificationTokens } from '@/server/db/schema'
 
 export async function syncClerkUser() {
-    const { userId, user } = await auth()
+    // const { userId, user } = await auth()
+    const { userId} = await auth()
 
     if (!userId) throw new Error('User not authenticated')
+
+    const user = await clerkClient.users.getUser(userId)
 
     // Проверяем есть ли пользователь в нашей БД
     const existingUser = await db.select().from(users).where(eq(users.id, userId))
