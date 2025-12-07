@@ -152,7 +152,14 @@ export default async function Home() {
                         </p>
                     ) : (
                         feedbacksData.map((f) => (
-                            <FeedbackCard key={f.id} feedback={f} /> // ← используем клиентский компонент
+                            // <FeedbackCard key={f.id} feedback={f} /> // ← используем клиентский компонент
+                            <FeedbackCard
+                                key={f.id}
+                                feedback={{
+                                    ...f,
+                                    status: f.status || ''  // Преобразуем null в пустую строку
+                                }}
+                            />
                         ))
                     )}
                 </div>
