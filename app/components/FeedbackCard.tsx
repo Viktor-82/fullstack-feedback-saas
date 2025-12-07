@@ -19,7 +19,6 @@ interface FeedbackCardProps {
         id: string;
         title: string;
         description: string;
-        // status: keyof typeof statusConfig;
         status: string;
         votesCount: number;
         commentsCount: number;
@@ -27,42 +26,35 @@ interface FeedbackCardProps {
 }
 
 export default function FeedbackCard({ feedback }: FeedbackCardProps) {
+    // Исправление 1: Безопасный доступ к статусу
     const statusKey = feedback.status as keyof typeof statusConfig;
     const statusInfo = statusConfig[statusKey] || statusConfig.PLANNED;
 
     const { handleVote, isVoting } = useVote(feedback.id);
 
-    // Получаем обновленные данные для этой карточки
     const { data: updatedFeedback } = useQuery({
         queryKey: ['feedback', feedback.id],
         queryFn: () => fetch(`/api/feedback/${feedback.id}`).then(res => res.json()),
-        initialData: feedback, // Начальные данные из props
-        // enabled: false, // Не загружать автоматически, только при инвалидации
+        initialData: feedback,
     });
 
-    // Используем обновленные данные если есть, иначе начальные
     const displayFeedback = updatedFeedback || feedback;
 
     return (
         <CometCard>
             <div className="p-6">
                 <div className="flex justify-between items-start mb-4">
-                    {/*<Badge*/}
-                    {/*    variant="secondary"*/}
-                    {/*    className={statusConfig[feedback.status].color}*/}
-                    {/*>*/}
-                    {/*    {statusConfig[feedback.status].label}*/}
-                    {/*</Badge>*/}
+                    {/* Исправление 2: Используем безопасную переменную */}
                     <Badge
                         variant="secondary"
-                        className={statusConfig[feedback.status as keyof typeof statusConfig].color}
+                        className={statusInfo.color}
                     >
-                        {statusConfig[feedback.status as keyof typeof statusConfig].label}
+                        {statusInfo.label}
                     </Badge>
                     <div className="flex items-center gap-1 text-sm text-gray-500">
                         <MessageCircle className="w-4 h-4" />
-                        {/*{displayFeedback.commentsCount}*/}
-                        {displayFeedback.comments?.length || 0}
+                        {/* Исправление 3: Безопасный доступ к comments */}
+                        {(displayFeedback.comments && displayFeedback.comments.length) || 0}
                     </div>
                 </div>
 
@@ -70,7 +62,6 @@ export default function FeedbackCard({ feedback }: FeedbackCardProps) {
                     {feedback.title}
                 </h3>
                 <p className="text-gray-600 dark:text-gray-400 mb-6 line-clamp-3">
-                    {/*{feedback.description}*/}
                     {displayFeedback.description}
                 </p>
 
@@ -83,7 +74,6 @@ export default function FeedbackCard({ feedback }: FeedbackCardProps) {
                         disabled={isVoting}
                     >
                         <ArrowUp className="w-5 h-5 mr-2" />
-                        {/*{feedback.votesCount}*/}
                         {displayFeedback.votesCount}
                     </Button>
                     <Link href={`/feedback/${feedback.id}`}>
