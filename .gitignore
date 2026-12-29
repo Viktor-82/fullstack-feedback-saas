@@ -49,3 +49,6 @@ next-env.d.ts
 # Environment files
 .env.*
 !.env.example
+
+# Next.js generated agent instructions
+/AGENTS.md
