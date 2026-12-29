@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { db } from '@/server/db';
 import { feedbacks, users } from '@/server/db/schema';
 import { isAdmin } from '@/lib/admin';
+import DeleteFeedbackButton from './DeleteFeedbackButton';
 
 const statusSchema = z.enum([
     'PLANNED',
@@ -40,6 +41,28 @@ async function updateStatus(formData: FormData) {
     revalidatePath(`/feedback/${id}`);
 }
 
+async function deleteFeedback(formData: FormData) {
+    'use server';
+
+    if (!(await isAdmin())) {
+        throw new Error('Forbidden');
+    }
+
+    const id = formData.get('id');
+
+    if (typeof id !== 'string' || !id.trim()) {
+        throw new Error('Invalid feedback ID');
+    }
+
+    await db
+        .delete(feedbacks)
+        .where(eq(feedbacks.id, id));
+
+    revalidatePath('/admin');
+    revalidatePath('/');
+    revalidatePath(`/feedback/${id}`);
+}
+
 export default async function AdminPage() {
     if (!(await isAdmin())) {
         notFound();
@@ -65,6 +88,7 @@ export default async function AdminPage() {
                     <h1 className="text-3xl font-bold">
                         Administration
                     </h1>
+
                     <p className="mt-2 text-gray-500">
                         Manage feedback and product roadmap
                     </p>
@@ -106,40 +130,54 @@ export default async function AdminPage() {
                             </p>
                         </div>
 
-                        <form
-                            action={updateStatus}
-                            className="flex shrink-0 items-center gap-2"
-                        >
-                            <input
-                                type="hidden"
-                                name="id"
-                                value={item.id}
-                            />
-
-                            <select
-                                name="status"
-                                aria-label="Feedback status"
-                                defaultValue={item.status || 'PLANNED'}
-                                className="rounded-lg border bg-transparent px-3 py-2 text-sm"
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            <form
+                                action={updateStatus}
+                                className="flex items-center gap-2"
                             >
-                                <option value="PLANNED">
-                                    Planned
-                                </option>
-                                <option value="IN_PROGRESS">
-                                    In Progress
-                                </option>
-                                <option value="COMPLETED">
-                                    Completed
-                                </option>
-                            </select>
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value={item.id}
+                                />
 
-                            <button
-                                type="submit"
-                                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-                            >
-                                Save
-                            </button>
-                        </form>
+                                <select
+                                    name="status"
+                                    aria-label="Feedback status"
+                                    defaultValue={item.status || 'PLANNED'}
+                                    className="rounded-lg border bg-transparent px-3 py-2 text-sm"
+                                >
+                                    <option value="PLANNED">
+                                        Planned
+                                    </option>
+
+                                    <option value="IN_PROGRESS">
+                                        In Progress
+                                    </option>
+
+                                    <option value="COMPLETED">
+                                        Completed
+                                    </option>
+                                </select>
+
+                                <button
+                                    type="submit"
+                                    className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                                >
+                                    Save
+                                </button>
+                            </form>
+
+                            <form action={deleteFeedback}>
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value={item.id}
+                                />
+
+                                <DeleteFeedbackButton />
+                            </form>
+                        </div>
                     </article>
                 ))}
             </div>
