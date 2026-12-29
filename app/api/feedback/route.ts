@@ -1,47 +1,62 @@
-import { auth } from "@clerk/nextjs/server";
-import { db } from "@/server/db";
-import { feedbacks } from "@/server/db/schema";
-import { NextResponse } from "next/server";
+import { auth } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { db } from '@/server/db';
+import { feedbacks } from '@/server/db/schema';
+import { syncClerkUser } from '@/app/actions';
 
-export async function POST(req: Request) {
-    console.log('Вызов route')
+const feedbackSchema = z.object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().min(1).max(10000),
+    category: z.string().trim().max(100).nullish(),
+});
+
+export async function POST(request: Request) {
     try {
         const { userId } = await auth();
+
         if (!userId) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+            return NextResponse.json(
+                { error: 'Unauthorized' },
+                { status: 401 }
+            );
         }
 
-        const body = await req.json();
-        const { title, description, status, category } = body;
+        const body = await request.json().catch(() => null);
+        const result = feedbackSchema.safeParse(body);
 
-        // Проверка на пустые данные
-        if (!title?.trim() || !description?.trim()) {
+        if (!result.success) {
             return NextResponse.json(
-                { error: "Title and description are required" },
+                {
+                    error: 'Invalid feedback data',
+                    details: result.error.issues,
+                },
                 { status: 400 }
             );
         }
 
-        // ЗАПИСЬ ЧЕРЕЗ DRIZZLE
-        const newFeedback = await db.insert(feedbacks).values({
-            // id сгенерируется сам через $defaultFn в схеме
-            title: title.trim(),
-            description: description.trim(),
-            status: status || "PLANNED",
-            category: category?.trim() || null,
-            authorId: userId,
-            // votesCount, createdAt, updatedAt — возьмутся из default
-        }).returning();
+        await syncClerkUser();
+
+        const [feedback] = await db
+            .insert(feedbacks)
+            .values({
+                title: result.data.title,
+                description: result.data.description,
+                category: result.data.category || null,
+                status: 'PLANNED',
+                authorId: userId,
+            })
+            .returning();
 
         return NextResponse.json(
-            { success: true, feedback: newFeedback[0] },
+            { success: true, feedback },
             { status: 201 }
         );
+    } catch (error: unknown) {
+        console.error('Feedback API error:', error);
 
-    } catch (error) {
-        console.error("Database error:", error);
         return NextResponse.json(
-            { error: "Internal server error" },
+            { error: 'Internal server error' },
             { status: 500 }
         );
     }

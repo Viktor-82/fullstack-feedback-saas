@@ -1,52 +1,148 @@
-export default function AdminPage() {
-    return <div>Admin page (temporarily disabled)</div>
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { desc, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { db } from '@/server/db';
+import { feedbacks, users } from '@/server/db/schema';
+import { isAdmin } from '@/lib/admin';
+
+const statusSchema = z.enum([
+    'PLANNED',
+    'IN_PROGRESS',
+    'COMPLETED',
+]);
+
+async function updateStatus(formData: FormData) {
+    'use server';
+
+    if (!(await isAdmin())) {
+        throw new Error('Forbidden');
+    }
+
+    const id = formData.get('id');
+    const status = statusSchema.parse(formData.get('status'));
+
+    if (typeof id !== 'string' || !id.trim()) {
+        throw new Error('Invalid feedback ID');
+    }
+
+    await db
+        .update(feedbacks)
+        .set({
+            status,
+            updatedAt: new Date(),
+        })
+        .where(eq(feedbacks.id, id));
+
+    revalidatePath('/admin');
+    revalidatePath('/');
+    revalidatePath(`/feedback/${id}`);
 }
 
-// import { prisma } from "@/lib/prisma";
-// import { auth } from "@clerk/nextjs/server";
-// import { Badge } from "@/components/ui/badge";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-//
-// export default async function Admin() {
-//     const { userId } = auth();
-//     if (userId !== "user_твой_id_из_clerk") return <p>Нет доступа</p>; // потом заменишь на норм чек
-//
-//     const feedbacks = await prisma.feedback.findMany({
-//         include: { author: { select: { name: true } } },
-//         orderBy: { createdAt: "desc" },
-//     });
-//
-//     async function updateStatus(id: string, status: string) {
-//         "use server";
-//         await prisma.feedback.update({ where: { id }, data: { status } });
-//     }
-//
-//     return (
-//         <div className="container mx-auto p-8">
-//             <h1 className="text-3xl font-bold mb-6">Админка</h1>
-//             <div className="space-y-4">
-//                 {feedbacks.map((f) => (
-//                     <div key={f.id} className="flex items-center justify-between p-4 border rounded-lg">
-//                         <div>
-//                             <p className="font-semibold">{f.title}</p>
-//                             <p className="text-sm text-gray-500">от {f.author.name}</p>
-//                         </div>
-//                         <form action={updateStatus.bind(null, f.id)}>
-//                             <Select defaultValue={f.status} name="status">
-//                                 <SelectTrigger className="w-48">
-//                                     <SelectValue />
-//                                 </SelectTrigger>
-//                                 <SelectContent>
-//                                     <SelectItem value="PLANNED">Planned</SelectItem>
-//                                     <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-//                                     <SelectItem value="COMPLETED">Completed</SelectItem>
-//                                 </SelectContent>
-//                             </Select>
-//                             <button type="submit" className="hidden">save</button>
-//                         </form>
-//                     </div>
-//                 ))}
-//             </div>
-//         </div>
-//     );
-// }
+export default async function AdminPage() {
+    if (!(await isAdmin())) {
+        notFound();
+    }
+
+    const items = await db
+        .select({
+            id: feedbacks.id,
+            title: feedbacks.title,
+            description: feedbacks.description,
+            status: feedbacks.status,
+            category: feedbacks.category,
+            author: users.name,
+        })
+        .from(feedbacks)
+        .leftJoin(users, eq(feedbacks.authorId, users.id))
+        .orderBy(desc(feedbacks.createdAt));
+
+    return (
+        <main className="container mx-auto max-w-6xl px-4 py-10">
+            <div className="mb-8 flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold">
+                        Administration
+                    </h1>
+                    <p className="mt-2 text-gray-500">
+                        Manage feedback and product roadmap
+                    </p>
+                </div>
+
+                <Link href="/" className="text-sm hover:underline">
+                    Back to feedback board
+                </Link>
+            </div>
+
+            <div className="space-y-4">
+                {items.length === 0 && (
+                    <p className="text-gray-500">
+                        No feedback available.
+                    </p>
+                )}
+
+                {items.map((item) => (
+                    <article
+                        key={item.id}
+                        className="flex flex-col gap-4 rounded-xl border p-6 md:flex-row md:items-center md:justify-between"
+                    >
+                        <div className="min-w-0">
+                            <Link
+                                href={`/feedback/${item.id}`}
+                                className="text-lg font-semibold hover:underline"
+                            >
+                                {item.title}
+                            </Link>
+
+                            <p className="mt-2 text-sm text-gray-500">
+                                {item.description}
+                            </p>
+
+                            <p className="mt-3 text-xs text-gray-500">
+                                Author: {item.author || 'Unknown'}
+                                {' · '}
+                                Category: {item.category || 'General'}
+                            </p>
+                        </div>
+
+                        <form
+                            action={updateStatus}
+                            className="flex shrink-0 items-center gap-2"
+                        >
+                            <input
+                                type="hidden"
+                                name="id"
+                                value={item.id}
+                            />
+
+                            <select
+                                name="status"
+                                aria-label="Feedback status"
+                                defaultValue={item.status || 'PLANNED'}
+                                className="rounded-lg border bg-transparent px-3 py-2 text-sm"
+                            >
+                                <option value="PLANNED">
+                                    Planned
+                                </option>
+                                <option value="IN_PROGRESS">
+                                    In Progress
+                                </option>
+                                <option value="COMPLETED">
+                                    Completed
+                                </option>
+                            </select>
+
+                            <button
+                                type="submit"
+                                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                            >
+                                Save
+                            </button>
+                        </form>
+                    </article>
+                ))}
+            </div>
+        </main>
+    );
+}

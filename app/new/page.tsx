@@ -3,13 +3,6 @@
 import { Input } from '@/components/ui/input';
 import { ButtonMov } from '@/components/ui/moving-border';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
     Card,
     CardContent,
     CardDescription,
@@ -28,9 +21,9 @@ export default function NewFeedback() {
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [status, setStatus] = useState('PLANNED');
     const [category, setCategory] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         if (isLoaded && !isSignedIn) {
@@ -44,6 +37,16 @@ export default function NewFeedback() {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        if (isLoading) return;
+
+        setError('');
+
+        if (!title.trim() || !description.trim()) {
+            setError('Title and description are required.');
+            return;
+        }
+
         setIsLoading(true);
 
         try {
@@ -53,29 +56,27 @@ export default function NewFeedback() {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    title,
-                    description,
-                    status,
-                    category,
+                    title: title.trim(),
+                    description: description.trim(),
+                    category: category.trim(),
                 }),
             });
 
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.error || 'Failed to submit feedback');
+                throw new Error(
+                    result.error || 'Failed to submit feedback'
+                );
             }
 
             router.push('/');
-        } catch (error) {
-            console.error('Error:', error);
-
-            alert(
-                `Error: ${
-                    error instanceof Error
-                        ? error.message
-                        : 'Unknown error'
-                }`,
+            router.refresh();
+        } catch (error: unknown) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : 'An unexpected error occurred.'
             );
         } finally {
             setIsLoading(false);
@@ -86,6 +87,7 @@ export default function NewFeedback() {
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 py-12 px-4">
             <div className="max-w-2xl mx-auto">
                 <button
+                    type="button"
                     onClick={() => router.back()}
                     className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors"
                 >
@@ -121,8 +123,12 @@ export default function NewFeedback() {
                                     id="title"
                                     placeholder="Make it short and clear..."
                                     value={title}
-                                    onChange={(e) => setTitle(e.target.value)}
+                                    onChange={(e) =>
+                                        setTitle(e.target.value)
+                                    }
                                     required
+                                    maxLength={200}
+                                    disabled={isLoading}
                                     className="h-14 text-lg"
                                 />
                             </div>
@@ -143,59 +149,41 @@ export default function NewFeedback() {
                                         setDescription(e.target.value)
                                     }
                                     required
+                                    maxLength={10000}
+                                    disabled={isLoading}
                                     className="h-14 text-lg"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <Label className="text-lg">
-                                        Status
-                                    </Label>
+                            <div className="space-y-2">
+                                <Label
+                                    htmlFor="category"
+                                    className="text-lg"
+                                >
+                                    Category (optional)
+                                </Label>
 
-                                    <Select
-                                        value={status}
-                                        onValueChange={setStatus}
-                                    >
-                                        <SelectTrigger className="h-14 text-lg">
-                                            <SelectValue />
-                                        </SelectTrigger>
-
-                                        <SelectContent>
-                                            <SelectItem value="PLANNED">
-                                                Planned
-                                            </SelectItem>
-
-                                            <SelectItem value="IN_PROGRESS">
-                                                In Progress
-                                            </SelectItem>
-
-                                            <SelectItem value="COMPLETED">
-                                                Completed
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label
-                                        htmlFor="category"
-                                        className="text-lg"
-                                    >
-                                        Category (optional)
-                                    </Label>
-
-                                    <Input
-                                        id="category"
-                                        placeholder="e.g. Mobile, UI, Performance..."
-                                        value={category}
-                                        onChange={(e) =>
-                                            setCategory(e.target.value)
-                                        }
-                                        className="h-14 text-lg"
-                                    />
-                                </div>
+                                <Input
+                                    id="category"
+                                    placeholder="e.g. Mobile, UI, Performance..."
+                                    value={category}
+                                    onChange={(e) =>
+                                        setCategory(e.target.value)
+                                    }
+                                    maxLength={100}
+                                    disabled={isLoading}
+                                    className="h-14 text-lg"
+                                />
                             </div>
+
+                            {error && (
+                                <p
+                                    role="alert"
+                                    className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400"
+                                >
+                                    {error}
+                                </p>
+                            )}
 
                             <div className="flex justify-center">
                                 <ButtonMov
