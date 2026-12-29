@@ -1,97 +1,141 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
-import { db } from "@/server/db"
-import { eq, and } from 'drizzle-orm'
-import { clerkClient } from '@clerk/nextjs/server'
-import { userMessages, feedbacks, votes, comments, users,
+import { auth, clerkClient } from '@clerk/nextjs/server'
+import { db } from '@/server/db'
+import { eq } from 'drizzle-orm'
+import {
+    userMessages,
+    feedbacks,
+    comments,
+    users,
 } from '@/server/db/schema'
 
 export async function syncClerkUser() {
-    const { userId} = await auth()
+    const { userId } = await auth()
 
-    if (!userId) throw new Error('User not authenticated')
+    if (!userId) {
+        throw new Error('User not authenticated')
+    }
 
     const client = await clerkClient()
     const user = await client.users.getUser(userId)
 
-    const existingUser = await db.select().from(users).where(eq(users.id, userId))
-
-    if (existingUser.length === 0) {
-        await db.insert(users).values({
-            id: userId,
-            name: user?.fullName || user?.username || 'Unknown',
-            email: user?.emailAddresses[0]?.emailAddress,
-            image: user?.imageUrl,
-        })
-    }
+    await db.insert(users).values({
+        id: userId,
+        name: user.fullName || user.username || 'Unknown',
+        email: user.primaryEmailAddress?.emailAddress,
+        image: user.imageUrl,
+    }).onConflictDoNothing({
+        target: users.id,
+    })
 
     return userId
 }
 
 export async function createUserMessage(formData: FormData) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    const message = formData.get('message') as string
-    await db.insert(userMessages).values({ user_id: userId, message })
+    const { userId } = await auth()
+
+    if (!userId) {
+        throw new Error('User not authenticated')
+    }
+
+    const message = formData.get('message')
+
+    if (typeof message !== 'string' || !message.trim()) {
+        throw new Error('Message is required')
+    }
+
+    await db.insert(userMessages).values({
+        user_id: userId,
+        message: message.trim(),
+    })
 }
 
 export async function deleteUserMessage() {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(userMessages).where(eq(userMessages.user_id, userId))
+    const { userId } = await auth()
+
+    if (!userId) {
+        throw new Error('User not authenticated')
+    }
+
+    await db.delete(userMessages)
+        .where(eq(userMessages.user_id, userId))
 }
 
 export async function createFeedback(formData: FormData) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    const title = formData.get('title') as string
-    const description = formData.get('description') as string
-    const category = formData.get('category') as string
-    await db.insert(feedbacks).values({ title, description, category, authorId: userId })
+    const userId = await syncClerkUser()
+
+    const title = formData.get('title')
+    const description = formData.get('description')
+    const category = formData.get('category')
+
+    if (
+        typeof title !== 'string' ||
+        !title.trim() ||
+        typeof description !== 'string' ||
+        !description.trim()
+    ) {
+        throw new Error('Title and description are required')
+    }
+
+    await db.insert(feedbacks).values({
+        title: title.trim(),
+        description: description.trim(),
+        category: typeof category === 'string'
+            ? category.trim()
+            : null,
+        authorId: userId,
+    })
 }
 
-export async function deleteFeedback(feedbackId: string) {
-    const { isAuthenticated } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(feedbacks).where(eq(feedbacks.id, feedbackId))
-}
+export async function createComment(
+    formData: FormData,
+    feedbackId: string
+) {
+    const userId = await syncClerkUser()
+    const content = formData.get('content')
 
-export async function createVote(feedbackId: string) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.insert(votes).values({ feedbackId, userId })
-}
+    if (typeof content !== 'string' || !content.trim()) {
+        throw new Error('Comment content is required')
+    }
 
-export async function deleteVote(feedbackId: string) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(votes).where(and(eq(votes.feedbackId, feedbackId), eq(votes.userId, userId)))
-}
-
-export async function createComment(formData: FormData, feedbackId: string) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    const content = formData.get('content') as string
-    await db.insert(comments).values({ content, feedbackId, authorId: userId })
-}
-
-export async function deleteComment(commentId: string) {
-    const { isAuthenticated } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(comments).where(eq(comments.id, commentId))
+    await db.insert(comments).values({
+        content: content.trim(),
+        feedbackId,
+        authorId: userId,
+    })
 }
 
 export async function createUser(formData: FormData) {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    const name = formData.get('name') as string
-    const email = formData.get('email') as string
-    await db.insert(users).values({ id: userId, name, email })
+    const { userId } = await auth()
+
+    if (!userId) {
+        throw new Error('User not authenticated')
+    }
+
+    const name = formData.get('name')
+    const email = formData.get('email')
+
+    if (typeof name !== 'string' || typeof email !== 'string') {
+        throw new Error('Invalid user data')
+    }
+
+    await db.insert(users).values({
+        id: userId,
+        name: name.trim(),
+        email: email.trim(),
+    }).onConflictDoNothing({
+        target: users.id,
+    })
 }
 
 export async function deleteUser() {
-    const { isAuthenticated, userId } = await auth()
-    if (!isAuthenticated) throw new Error('User not found')
-    await db.delete(users).where(eq(users.id, userId))
+    const { userId } = await auth()
+
+    if (!userId) {
+        throw new Error('User not authenticated')
+    }
+
+    await db.delete(users)
+        .where(eq(users.id, userId))
 }

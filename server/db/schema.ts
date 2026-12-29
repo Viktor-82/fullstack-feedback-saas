@@ -1,4 +1,10 @@
-import { pgTable, text, timestamp, integer } from 'drizzle-orm/pg-core';
+import {
+    pgTable,
+    text,
+    timestamp,
+    integer,
+    unique,
+} from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
     id: text('id').primaryKey(),
@@ -11,7 +17,8 @@ export const users = pgTable('users', {
 
 export const accounts = pgTable('accounts', {
     id: text('id').primaryKey(),
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull()
+        .references(() => users.id, { onDelete: 'cascade' }),
     type: text('type').notNull(),
     provider: text('provider').notNull(),
     providerAccountId: text('provider_account_id').notNull(),
@@ -27,7 +34,8 @@ export const accounts = pgTable('accounts', {
 export const sessions = pgTable('sessions', {
     id: text('id').primaryKey(),
     sessionToken: text('session_token').unique().notNull(),
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull()
+        .references(() => users.id, { onDelete: 'cascade' }),
     expires: timestamp('expires').notNull(),
 });
 
@@ -37,10 +45,9 @@ export const verificationTokens = pgTable('verification_tokens', {
     expires: timestamp('expires').notNull(),
 });
 
-
 export const feedbacks = pgTable('feedbacks', {
-    // id: text('id').primaryKey(),
-    id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+    id: text('id').primaryKey()
+        .$defaultFn(() => crypto.randomUUID()),
     title: text('title').notNull(),
     description: text('description').notNull(),
     status: text('status').default('PLANNED'),
@@ -48,25 +55,32 @@ export const feedbacks = pgTable('feedbacks', {
     votesCount: integer('votes_count').default(0),
     createdAt: timestamp('created_at').defaultNow(),
     updatedAt: timestamp('updated_at').defaultNow(),
-    authorId: text('author_id').default('demo-user-id').references(() => users.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').default('demo-user-id')
+        .references(() => users.id, { onDelete: 'cascade' }),
 });
 
 export const votes = pgTable('votes', {
-    // id: text('id').primaryKey(),
-    id: text('id').$defaultFn(() => crypto.randomUUID()).primaryKey(),
-    // id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-    feedbackId: text('feedback_id').notNull().references(() => feedbacks.id, { onDelete: 'cascade' }),
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    id: text('id').primaryKey()
+        .$defaultFn(() => crypto.randomUUID()),
+    feedbackId: text('feedback_id').notNull()
+        .references(() => feedbacks.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull()
+        .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at').defaultNow(),
-});
+}, (table) => [
+    unique('votes_feedback_user_unique')
+        .on(table.feedbackId, table.userId),
+]);
 
 export const comments = pgTable('comments', {
-    // id: text('id').primaryKey(),
-    id: text('id').$defaultFn(() => crypto.randomUUID()).primaryKey(),
+    id: text('id').primaryKey()
+        .$defaultFn(() => crypto.randomUUID()),
     content: text('content').notNull(),
     createdAt: timestamp('created_at').defaultNow(),
-    feedbackId: text('feedback_id').notNull().references(() => feedbacks.id, { onDelete: 'cascade' }),
-    authorId: text('author_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    feedbackId: text('feedback_id').notNull()
+        .references(() => feedbacks.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').notNull()
+        .references(() => users.id, { onDelete: 'cascade' }),
 });
 
 export const userMessages = pgTable('user_messages', {

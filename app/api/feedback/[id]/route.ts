@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import { db } from '@/server/db';
-import { feedbacks, comments, votes } from '@/server/db/schema';
-import { eq, count } from 'drizzle-orm';
+import { feedbacks, comments, votes, users } from '@/server/db/schema';
+import { and, eq, count } from 'drizzle-orm';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(
     request: NextRequest,
@@ -9,19 +12,28 @@ export async function GET(
 ) {
     try {
         const { id } = await params;
-        console.log('Вызов route');
+        const { userId } = await auth();
 
         const feedback = await db.query.feedbacks.findFirst({
             where: eq(feedbacks.id, id),
         });
 
         if (!feedback) {
-            return NextResponse.json({ error: 'Feedback not found' }, { status: 404 });
+            return NextResponse.json(
+                { error: 'Feedback not found' },
+                { status: 404 }
+            );
         }
 
         const feedbackComments = await db
-            .select()
+            .select({
+                id: comments.id,
+                content: comments.content,
+                createdAt: comments.createdAt,
+                authorName: users.name,
+            })
             .from(comments)
+            .leftJoin(users, eq(comments.authorId, users.id))
             .where(eq(comments.feedbackId, id))
             .orderBy(comments.createdAt);
 
@@ -30,27 +42,42 @@ export async function GET(
             .from(votes)
             .where(eq(votes.feedbackId, id));
 
-        const votesCount = votesResult[0]?.count || 0;
+        const userVotes = userId
+            ? await db
+                .select({ id: votes.id })
+                .from(votes)
+                .where(
+                    and(
+                        eq(votes.feedbackId, id),
+                        eq(votes.userId, userId)
+                    )
+                )
+                .limit(1)
+            : [];
 
-        const result = {
+        return NextResponse.json({
             id: feedback.id,
             title: feedback.title,
             description: feedback.description,
-            status: feedback.status,
-            votesCount,
-            hasVoted: false,
+            status: feedback.status ?? 'PLANNED',
+            votesCount: votesResult[0]?.count ?? 0,
+            hasVoted: userVotes.length > 0,
             comments: feedbackComments.map(comment => ({
                 id: comment.id,
                 content: comment.content,
                 createdAt: comment.createdAt,
-                author: { name: 'User' },
+                author: {
+                    name: comment.authorName ?? 'Anonymous',
+                },
             })),
-        };
+        });
 
-        return NextResponse.json(result);
+    } catch (error: unknown) {
+        console.error('Feedback API error:', error);
 
-    } catch (error) {
-        console.error('API Error:', error);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return NextResponse.json(
+            { error: 'Internal server error' },
+            { status: 500 }
+        );
     }
 }

@@ -57,7 +57,7 @@ export const postRouter = router({
     }),
 
     getPosts: publicProcedure.query(async () => {
-        // ЗАГЛУШКА - замени на свой drizzle запрос
+
         return [
             {
                 id: 1,
@@ -79,7 +79,7 @@ export const postRouter = router({
     }),
 
     createPosts: protectedProcedure.input(postSchema).mutation(async ({ input }) => {
-        // ЗАГЛУШКА - замени на свой drizzle запрос
+
         return {
             id: 3,
             ...input,

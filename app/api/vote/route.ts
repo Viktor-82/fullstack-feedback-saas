@@ -1,128 +1,103 @@
-// import { auth } from "@clerk/nextjs/server"
-// import { db } from "@/server/db"
-// import { votes, feedbacks } from "@/server/db/schema"
-// import { and, eq } from "drizzle-orm"
-//
-// console.log("Вызов VOTE");
-//
-// export async function POST(req: Request) {
-//     console.log("Вызов VOTE");
-//     const authResult = auth()
-//     console.log("AUTH RESULT IN API:", authResult)
-//     const { userId } = authResult
-//
-//     if (!userId) {
-//         console.log("NO USER ID")
-//         return new Response("Unauthorized", { status: 401 })
-//     }
-//
-//     console.log("User ID:", userId)
-//
-//     const { feedbackId } = await req.json()
-//     console.log("Feedback ID:", feedbackId)
-//
-//     // Проверяем существующий голос
-//     const existingVote = await db
-//         .select()
-//         .from(votes)
-//         .where(and(
-//             eq(votes.feedbackId, feedbackId),
-//             eq(votes.userId, userId)
-//         ))
-//
-//     console.log("Existing vote:", existingVote)
-//
-//     if (existingVote.length > 0) {
-//         console.log("Deleting vote")
-//         // Удаляем голос
-//         await db
-//             .delete(votes)
-//             .where(and(
-//                 eq(votes.feedbackId, feedbackId),
-//                 eq(votes.userId, userId)
-//             ))
-//
-//         await db
-//             .update(feedbacks)
-//             .set({ votesCount: feedbacks.votesCount - 1 })
-//             .where(eq(feedbacks.id, feedbackId))
-//
-//         return Response.json({ voted: false })
-//     } else {
-//         console.log("Adding vote")
-//         // Добавляем голос
-//         await db
-//             .insert(votes)
-//             .values({ feedbackId, userId })
-//
-//         await db
-//             .update(feedbacks)
-//             .set({ votesCount: feedbacks.votesCount + 1 })
-//             .where(eq(feedbacks.id, feedbackId))
-//
-//         return Response.json({ voted: true })
-//     }
-// }
+import { auth } from '@clerk/nextjs/server'
+import { NextResponse } from 'next/server'
+import { and, eq, count } from 'drizzle-orm'
+import { db } from '@/server/db'
+import { votes, feedbacks } from '@/server/db/schema'
+import { syncClerkUser } from '@/app/actions'
 
-
-// app/api/vote/route.ts
-import { currentUser } from "@clerk/nextjs/server";
-import { db } from "@/server/db";
-import { votes, feedbacks } from "@/server/db/schema";
-import { and, eq, sql } from "drizzle-orm";
-import { NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
     try {
-        const user = await currentUser();
+        const { userId } = await auth()
 
-        if (!user) {
-            return new Response("Unauthorized", { status: 401 });
+        if (!userId) {
+            return NextResponse.json(
+                { error: 'Unauthorized' },
+                { status: 401 }
+            )
         }
 
-        const { feedbackId } = await request.json();
+        const body = await request.json().catch(() => null)
+        const feedbackId = body?.feedbackId
 
-        if (!feedbackId) {
-            return new Response("feedbackId is required", { status: 400 });
+        if (typeof feedbackId !== 'string' || !feedbackId.trim()) {
+            return NextResponse.json(
+                { error: 'feedbackId is required' },
+                { status: 400 }
+            )
         }
 
-        // Проверяем, есть ли уже голос
-        const existingVote = await db
-            .select()
-            .from(votes)
-            .where(and(eq(votes.feedbackId, feedbackId), eq(votes.userId, user.id)))
-            .limit(1);
+        await syncClerkUser()
 
-        if (existingVote.length > 0) {
-            // Убираем голос
-            await db
-                .delete(votes)
-                .where(and(eq(votes.feedbackId, feedbackId), eq(votes.userId, user.id)));
+        const result = await db.transaction(async (tx) => {
+            const [feedback] = await tx
+                .select({ id: feedbacks.id })
+                .from(feedbacks)
+                .where(eq(feedbacks.id, feedbackId))
+                .for('update')
 
-            await db
-                .update(feedbacks)
-                .set({ votesCount: sql`${feedbacks.votesCount} - 1` })
-                .where(eq(feedbacks.id, feedbackId));
+            if (!feedback) {
+                return null
+            }
 
-            return NextResponse.json({ voted: false });
-        } else {
-            // Добавляем голос
-            await db.insert(votes).values({
-                feedbackId,
-                userId: user.id,
-            });
+            const existingVote = await tx
+                .select({ id: votes.id })
+                .from(votes)
+                .where(
+                    and(
+                        eq(votes.feedbackId, feedbackId),
+                        eq(votes.userId, userId)
+                    )
+                )
+                .limit(1)
 
-            await db
-                .update(feedbacks)
-                .set({ votesCount: sql`${feedbacks.votesCount} + 1` })
-                .where(eq(feedbacks.id, feedbackId));
+            const voted = existingVote.length === 0
 
-            return NextResponse.json({ voted: true });
+            if (voted) {
+                await tx.insert(votes).values({
+                    feedbackId,
+                    userId,
+                })
+            } else {
+                await tx.delete(votes).where(
+                    and(
+                        eq(votes.feedbackId, feedbackId),
+                        eq(votes.userId, userId)
+                    )
+                )
+            }
+
+            const [total] = await tx
+                .select({ value: count() })
+                .from(votes)
+                .where(eq(votes.feedbackId, feedbackId))
+
+            const votesCount = total?.value ?? 0
+
+            await tx.update(feedbacks)
+                .set({ votesCount })
+                .where(eq(feedbacks.id, feedbackId))
+
+            return { voted, votesCount }
+        })
+
+        if (!result) {
+            return NextResponse.json(
+                { error: 'Feedback not found' },
+                { status: 404 }
+            )
         }
-    } catch (error: any) {
-        console.error("Ошибка в /api/vote:", error);
-        return new Response(`Server error: ${error.message}`, { status: 500 });
+
+        return NextResponse.json(result)
+
+    } catch (error: unknown) {
+        console.error('Vote API error:', error)
+
+        return NextResponse.json(
+            { error: 'Internal server error' },
+            { status: 500 }
+        )
     }
 }
